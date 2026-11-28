@@ -1,0 +1,9 @@
+mode,board,k,games,iter_heuristic,iter_random,time_budget_s,heuristic_W,D,heuristic_L,heuristic_s_per_move,random_s_per_move,source
+equal_iter,10,5,20,30,30,,19,0,1,0.1069,0.0100,REPORT_HEURISTIC_ROLLOUT.md (TicTacToe_AI@e0a9b48) bang 3.1
+equal_iter,10,5,20,50,50,,20,0,0,0.1766,0.0168,REPORT_HEURISTIC_ROLLOUT.md (TicTacToe_AI@e0a9b48) bang 3.1
+equal_iter,10,5,20,100,100,,19,0,1,0.3257,0.0341,REPORT_HEURISTIC_ROLLOUT.md (TicTacToe_AI@e0a9b48) bang 3.1
+equal_iter,15,5,10,30,30,,8,0,2,0.1403,0.0302,REPORT_HEURISTIC_ROLLOUT.md (TicTacToe_AI@e0a9b48) bang 3.1
+equal_iter,15,5,10,50,50,,10,0,0,0.2696,0.0530,REPORT_HEURISTIC_ROLLOUT.md (TicTacToe_AI@e0a9b48) bang 3.1
+equal_time,10,5,20,79.7,160.5,0.05,17,0,3,0.0526,0.0502,REPORT_HEURISTIC_ROLLOUT.md (TicTacToe_AI@e0a9b48) bang 3.3
+equal_time,10,5,20,177.3,303.7,0.10,16,0,4,0.1033,0.1003,REPORT_HEURISTIC_ROLLOUT.md (TicTacToe_AI@e0a9b48) bang 3.3
+equal_time,15,5,10,96.8,116.8,0.10,10,0,0,0.1062,0.1006,REPORT_HEURISTIC_ROLLOUT.md (TicTacToe_AI@e0a9b48) bang 3.3

@@ -59,8 +59,18 @@ class OtherScriptTests(unittest.TestCase):
         a, b = exp_mcts_wdl.build_commands(False)
         self.assertEqual(arg_after(a, "--iterations"), "5000")
         self.assertEqual((arg_after(b, "--board"), arg_after(b, "--k")), ("9", "5"))
-        (r,) = exp_rollout.build_commands(False)
-        self.assertEqual(arg_after(r, "--games"), "50")
+
+    def test_rollout_compares_both_policies_vs_fixed_opponent(self):
+        """RP-AC4.4: cả hai rollout đấu cùng đối thủ cố định, cùng lưới iteration, 50 ván."""
+        cmds = exp_rollout.build_commands(False)
+        self.assertEqual([arg_after(c, "--rollout") for c in cmds], ["random", "heuristic"])
+        for cmd in cmds:
+            self.assertEqual(arg_after(cmd, "--games"), "50")
+            self.assertEqual(arg_after(cmd, "--opponent"), "minimax")
+            i = cmd.index("--threshold")
+            self.assertEqual(cmd[i + 1:i + 5], ["50", "100", "200", "500"])
+        self.assertEqual([arg_after(c, "--csv") for c in cmds],
+                         ["data/rollout_random.csv", "data/rollout_heuristic.csv"])
 
     def test_dry_run_prints_without_running(self):
         for module in (exp_c_sweep, exp_c_plot, exp_nodes, exp_n_vs_wn, exp_root_stats,

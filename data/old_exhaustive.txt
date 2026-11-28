@@ -1,0 +1,3 @@
+mcts_first: 100 nhánh, thắng 96, hoà 4, thua 0
+mcts_second: 461 nhánh, thắng 382, hoà 79, thua 0
+Số thế cờ MCTS đã tìm: 437, 194.6s

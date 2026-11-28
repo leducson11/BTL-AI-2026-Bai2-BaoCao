@@ -1,3 +1,4 @@
 # Code game/AI (tictactoe/) chỉ dùng thư viện chuẩn Python (>= 3.11).
-# matplotlib chỉ dùng để vẽ Hình 1 (tools/plots.py).
+# matplotlib chỉ dùng để vẽ Hình 1 (tools/plots.py); python-docx chỉ dùng để xuất báo cáo (tools/build_report.py).
 matplotlib>=3.7
+python-docx>=1.1

@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+# file tạm của Word / Excel khi đang mở
+~$*
+# output thử của cờ --quick
+_quick/
+
+# Tài liệu nội bộ của nhóm – không đưa lên repo
+PHAN_CONG.md
+PLAN_KIEN.md
+CHECKLIST.md
+*_noibo*

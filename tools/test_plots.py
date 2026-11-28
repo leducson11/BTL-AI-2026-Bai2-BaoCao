@@ -74,12 +74,12 @@ class LoadRowsTests(unittest.TestCase):
     def test_glob_and_types(self):
         with tempfile.TemporaryDirectory() as tmp:
             for c in ("0.5", "1.4"):
-                with open(os.path.join(tmp, f"kien_sweep_c{c}.csv"), "w", newline="", encoding="utf-8") as fh:
+                with open(os.path.join(tmp, f"sweep_c{c}.csv"), "w", newline="", encoding="utf-8") as fh:
                     writer = csv.DictWriter(fh, fieldnames=COLUMNS)
                     writer.writeheader()
                     for row in fake_rows(c_values=(float(c),), iterations=(100, 200)):
                         writer.writerow(row)
-            rows = plots.load_rows([os.path.join(tmp, "kien_sweep_c*.csv")])
+            rows = plots.load_rows([os.path.join(tmp, "sweep_c*.csv")])
         self.assertEqual(len(rows), 4)
         self.assertIsInstance(rows[0]["iterations"], int)
         self.assertIsInstance(rows[0]["c"], float)

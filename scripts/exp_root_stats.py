@@ -1,11 +1,11 @@
-"""K4 (Kiên) – Bảng 4 (W, N, W/N tại gốc) + tìm ví dụ "N max ≠ W/N max" cho RQ4 (MC-F3, MC-F4).
+"""Bảng 4 (W, N, W/N tại gốc) + tìm ví dụ "N max ≠ W/N max" cho RQ4 (MC-F3, MC-F4).
 
-Bước 1: thế X đã đi tâm, O đi (--moves "1,1"), 1000 iteration, seed 7 → data/kien_root_stats_main.csv
+Bước 1: thế X đã đi tâm, O đi (--moves "1,1"), 1000 iteration, seed 7 → data/root_stats_main.csv
 Bước 2: thử seed 1..40 ở 60 iteration, dừng ở seed đầu tiên mà hai tiêu chí chọn KHÁC nước,
-        chạy lại seed đó kèm --csv → data/kien_root_stats_khac.csv (nếu không tìm thấy: thử 30 iteration).
+        chạy lại seed đó kèm --csv → data/root_stats_khac.csv (nếu không tìm thấy: thử 30 iteration).
 
-    python -m scripts.kien_k4_root_stats
-    python -m scripts.kien_k4_root_stats --quick
+    python -m scripts.exp_root_stats
+    python -m scripts.exp_root_stats --quick
 """
 
 import sys
@@ -17,7 +17,7 @@ MOVES = "1,1"
 
 def main_command(quick: bool):
     return py("-m", "tictactoe.verify_mcts", "--root-stats", "--iterations", "200" if quick else "1000",
-              "--seed", "7", "--moves", MOVES, "--top", "8", "--csv", f"{base(quick)}data/kien_root_stats_main.csv")
+              "--seed", "7", "--moves", MOVES, "--top", "8", "--csv", f"{base(quick)}data/root_stats_main.csv")
 
 
 def probe_command(seed: int, iterations: int, csv_path=None):
@@ -55,7 +55,7 @@ def main(argv=None) -> int:
         return code or 1
     seed, iterations = found
     print(f"Tìm thấy: seed {seed}, {iterations} iteration → ghi CSV")
-    csv_path = f"{base(args.quick)}data/kien_root_stats_khac.csv"
+    csv_path = f"{base(args.quick)}data/root_stats_khac.csv"
     return max(code, run_one(probe_command(seed, iterations, csv_path)).returncode)
 
 

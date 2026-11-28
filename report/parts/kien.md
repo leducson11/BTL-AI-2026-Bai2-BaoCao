@@ -29,7 +29,7 @@ Plan chi tiết: xem file plan gửi riêng
 
 <!-- dán tables/bang1_nodes.md vào đây -->
 
-Nguồn: `data/kien_nodes.csv` – `python -m scripts.kien_k3_nodes`
+Nguồn: `data/nodes.csv` – `python -m scripts.exp_nodes`
 
 [Nhận xét: trên cây 3×3 trọn vẹn Alpha-Beta giảm [..]% số nút (549 945 → [..]); tỷ lệ giảm theo độ sâu ở bàn 5×5/15×15 ...; hai thuật toán chọn cùng nước ở mọi dòng; thời gian giảm tương ứng ...]
 
@@ -39,7 +39,7 @@ Nguồn: `data/kien_nodes.csv` – `python -m scripts.kien_k3_nodes`
 
 ![Hình 1](../../figures/hinh1_c_iteration.png)
 
-Nguồn: `data/kien_sweep_c*.csv` – `python -m scripts.kien_k1_sweep`, `python -m scripts.kien_k1_plot`
+Nguồn: `data/sweep_c*.csv` – `python -m scripts.exp_c_sweep`, `python -m scripts.exp_c_plot`
 
 **Bảng 3.** Số liệu chi tiết của Hình 1 – tỷ lệ không thua (số ván không thua / 50).
 
@@ -51,17 +51,17 @@ Nguồn: `data/kien_sweep_c*.csv` – `python -m scripts.kien_k1_sweep`, `python
 
 **Bảng 4.** W, N, W/N và UCT của các nước con tại gốc (thế: X đã đi ô giữa (1,1), O đi; 1000 iteration, seed 7). ★ = N lớn nhất, ◆ = W/N lớn nhất.
 
-<!-- bảng từ data/kien_root_stats_main.csv -->
+<!-- bảng từ data/root_stats_main.csv -->
 
-Nguồn: `data/kien_root_stats_main.csv` – `python -m scripts.kien_k4_root_stats`
+Nguồn: `data/root_stats_main.csv` – `python -m scripts.exp_root_stats`
 
-[Ví dụ hai tiêu chí khác nhau (data/kien_root_stats_khac.csv, seed [..], [..] iteration): nước [..] có W/N = [..] nhưng N chỉ [..], trong khi nước [..] có N = [..], W/N = [..] ...]
+[Ví dụ hai tiêu chí khác nhau (data/root_stats_khac.csv, seed [..], [..] iteration): nước [..] có W/N = [..] nhưng N chỉ [..], trong khi nước [..] có N = [..], W/N = [..] ...]
 
 **Bảng 5.** Kết quả 50 ván vs `MinimaxAI` khi chọn nước cuối theo N lớn nhất và theo W/N lớn nhất.
 
-<!-- bảng từ data/kien_n_vs_wn.csv: iteration | theo N: W/D/L, không thua % | theo W/N: W/D/L, không thua % -->
+<!-- bảng từ data/n_vs_wn.csv: iteration | theo N: W/D/L, không thua % | theo W/N: W/D/L, không thua % -->
 
-Nguồn: `data/kien_n_vs_wn.csv` – `python -m scripts.kien_k4_n_vs_wn`
+Nguồn: `data/n_vs_wn.csv` – `python -m scripts.exp_n_vs_wn`
 
 ## 6. Thảo luận
 

@@ -55,7 +55,7 @@ Câu hỏi nghiên cứu:
 
 [bảng]
 
-Nguồn: `data/son_mcts_3x3_minimax_5000.csv`, `data/son_mcts_board9_minimax.csv`, `data/son_old_*.csv`
+Nguồn: `data/mcts_3x3_minimax_5000.csv`, `data/mcts_board9_minimax.csv`, `data/old_*.csv`
 
 [Nhận xét.]
 
@@ -67,7 +67,7 @@ Nguồn: `data/son_mcts_3x3_minimax_5000.csv`, `data/son_mcts_board9_minimax.csv
 
 [bảng]
 
-Nguồn: `data/son_rollout.csv` (hoặc REPORT_HEURISTIC_ROLLOUT.md, n = 20 < 50)
+Nguồn: `data/rollout.csv` (hoặc REPORT_HEURISTIC_ROLLOUT.md, n = 20 < 50)
 
 [Nhận xét.]
 

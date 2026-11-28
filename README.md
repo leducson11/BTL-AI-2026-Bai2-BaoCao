@@ -56,17 +56,17 @@ Mọi script có hai cờ:
 
 | Script | Sinh ra | Dùng cho |
 |---|---|---|
-| `kien_k1_sweep` | `data/kien_sweep_c*.csv` | Quét c ∈ {0.5, 1.0, 1.4, 2.0} × iteration ∈ {100 … 5000}, 3×3 vs Minimax, 50 ván/ô |
-| `kien_k1_plot` | `figures/hinh1_c_iteration.*`, `tables/bang3_c_iteration.md` | Hình 1, Bảng 3 |
-| `kien_k3_nodes` | `data/kien_nodes.csv`, `tables/bang1_nodes.md` | Bảng 1: số nút Minimax vs Alpha-Beta |
-| `kien_k4_root_stats` | `data/kien_root_stats_*.csv` | Bảng 4: W, N, W/N tại nút gốc |
-| `kien_k4_n_vs_wn` | `data/kien_n_vs_wn.csv` | Bảng 5: chọn nước theo N và theo W/N |
-| `son_s1_mcts` | `data/son_mcts_*.csv` | Bảng 2: thắng/hoà/thua của MCTS (3×3 và bàn 5 quân) |
-| `son_s2_rollout` | `data/son_rollout.csv` | Bảng 6: rollout ngẫu nhiên vs heuristic |
+| `exp_c_sweep` | `data/sweep_c*.csv` | Quét c ∈ {0.5, 1.0, 1.4, 2.0} × iteration ∈ {100 … 5000}, 3×3 vs Minimax, 50 ván/ô |
+| `exp_c_plot` | `figures/hinh1_c_iteration.*`, `tables/bang3_c_iteration.md` | Hình 1, Bảng 3 |
+| `exp_nodes` | `data/nodes.csv`, `tables/bang1_nodes.md` | Bảng 1: số nút Minimax vs Alpha-Beta |
+| `exp_root_stats` | `data/root_stats_*.csv` | Bảng 4: W, N, W/N tại nút gốc |
+| `exp_n_vs_wn` | `data/n_vs_wn.csv` | Bảng 5: chọn nước theo N và theo W/N |
+| `exp_mcts_wdl` | `data/mcts_*.csv` | Bảng 2: thắng/hoà/thua của MCTS (3×3 và bàn 5 quân) |
+| `exp_rollout` | `data/rollout.csv` | Bảng 6: rollout ngẫu nhiên vs heuristic |
 
 Ví dụ:
 
 ```powershell
-python -m scripts.kien_k1_sweep --dry-run    # xem lệnh
-python -m scripts.kien_k1_sweep              # chạy thật
+python -m scripts.exp_c_sweep --dry-run    # xem lệnh
+python -m scripts.exp_c_sweep              # chạy thật
 ```

@@ -1,13 +1,13 @@
 """Bảng 1 – Số nút Minimax thuần vs Alpha-Beta (MA-F5, RE-AC3.1).
 
-KHUNG cho Kiên: các phần đánh dấu "VIẾT SẴN" đã chạy được; ba hàm `measure`, `run`, `to_markdown`
+KHUNG: các phần đánh dấu "VIẾT SẴN" đã chạy được; ba hàm `measure`, `run`, `to_markdown`
 đang `raise NotImplementedError` – điền thân hàm cho tới khi `tools/test_count_nodes.py` pass.
 
 Chạy (từ gốc repo Bai2):
-    python -m tools.count_nodes --csv data/kien_nodes.csv --md tables/bang1_nodes.md
+    python -m tools.count_nodes --csv data/nodes.csv --md tables/bang1_nodes.md
     python -m tools.count_nodes --positions 3x3_C 5x5 --csv _quick/nodes.csv     # thử nhanh
 
-Ghi chú đo được (28/11/2026, máy của Sơn): `3x3_rong` Minimax thuần = 549 945 nút nhưng mất ~77 s;
+Ghi chú đo được (28/11/2026, máy phát triển): `3x3_rong` Minimax thuần = 549 945 nút nhưng mất ~77 s;
 toàn bộ bảng ~ 1,5–2 phút. Mọi thế đã kiểm: bên đi KHÔNG có nước thắng/chặn ngay ở gốc (nếu có,
 MinimaxAI trả nước luôn và đếm 0 nút).
 """
@@ -66,7 +66,7 @@ def measure(game: TicTacToeGame, depth: Optional[int], alpha_beta: bool) -> Dict
       4. Nếu nodes == 0 → raise RuntimeError (thế có nước thắng/chặn ngay, không đo được).
       5. return {"nodes": ..., "pruned": ..., "time_s": round(dt, 4), "best_move": move}
     """
-    raise NotImplementedError("TODO Kiên: measure()")
+    raise NotImplementedError("TODO: measure()")
 
 
 def run(names: Optional[Sequence[str]] = None) -> List[Dict[str, object]]:
@@ -79,7 +79,7 @@ def run(names: Optional[Sequence[str]] = None) -> List[Dict[str, object]]:
       same_move:     chỉ ở dòng alphabeta = (best_move_AB == best_move_MM); dòng minimax để "".
     In tiến độ ra màn hình (print) vì 3x3_rong thuần mất ~77 s.
     """
-    raise NotImplementedError("TODO Kiên: run()")
+    raise NotImplementedError("TODO: run()")
 
 
 def to_markdown(rows: Sequence[Dict[str, object]]) -> str:
@@ -88,9 +88,9 @@ def to_markdown(rows: Sequence[Dict[str, object]]) -> str:
     Tiêu đề cột đúng thứ tự:
       | Thế cờ | Bàn | Độ sâu | Nút Minimax | Nút Alpha-Beta | Giảm (%) | t Minimax (s) | t Alpha-Beta (s) | Cùng nước? |
     Bàn ghi dạng "3×3, k=3". Số nút có dấu cách nghìn kiểu "549 945" (gợi ý: f"{n:,}".replace(",", " ")).
-    Cuối bảng thêm một dòng trống rồi: "Nguồn: data/kien_nodes.csv – python -m tools.count_nodes".
+    Cuối bảng thêm một dòng trống rồi: "Nguồn: data/nodes.csv – python -m tools.count_nodes".
     """
-    raise NotImplementedError("TODO Kiên: to_markdown()")
+    raise NotImplementedError("TODO: to_markdown()")
 
 
 # ----------------------------------------------------------------- VIẾT SẴN
@@ -109,7 +109,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         pass
     parser = argparse.ArgumentParser(description="Bảng 1: số nút Minimax vs Alpha-Beta")
     parser.add_argument("--positions", nargs="+", choices=list(POSITIONS), default=None)
-    parser.add_argument("--csv", default="data/kien_nodes.csv")
+    parser.add_argument("--csv", default="data/nodes.csv")
     parser.add_argument("--md", default="tables/bang1_nodes.md")
     args = parser.parse_args(argv)
 

@@ -3,11 +3,11 @@
 Đầu vào: các CSV do `python -m tictactoe.verify_mcts --threshold ... --csv ...` sinh ra, cột:
     board,k,opponent,iterations,c,rollout,final_policy,games,W,D,L,win_rate,no_loss_rate,avg_move_s,seed
 
-KHUNG cho Kiên: `main()` và hằng số đã VIẾT SẴN; các hàm còn lại `raise NotImplementedError` –
+KHUNG: `main()` và hằng số đã VIẾT SẴN; các hàm còn lại `raise NotImplementedError` –
 điền thân hàm cho tới khi `tools/test_plots.py` pass.
 
 Chạy (từ gốc repo Bai2):
-    python -m tools.plots "data/kien_sweep_c*.csv" --metric no_loss_rate \
+    python -m tools.plots "data/sweep_c*.csv" --metric no_loss_rate \
         --out figures/hinh1_c_iteration --table tables/bang3_c_iteration.md
 """
 
@@ -42,7 +42,7 @@ def wilson(k: int, n: int, z: float = 1.96) -> Tuple[float, float]:
                nửa = z · sqrt(p(1−p)/n + z²/(4n²)) / mẫu;  trả (max(0, tâm − nửa), min(1, tâm + nửa)).
     n == 0 → (nan, nan).  Ví dụ: wilson(25, 50) ≈ (0.366, 0.634).
     """
-    raise NotImplementedError("TODO Kiên: wilson()")
+    raise NotImplementedError("TODO: wilson()")
 
 
 def load_rows(patterns: Sequence[str]) -> List[Dict[str, object]]:
@@ -52,7 +52,7 @@ def load_rows(patterns: Sequence[str]) -> List[Dict[str, object]]:
     đường dẫn có thật thì dùng chính nó); csv.DictReader(encoding="utf-8"); ép kiểu cột trong
     INT_COLUMNS → int, FLOAT_COLUMNS → float; các cột khác giữ chuỗi. Không có file nào → ValueError.
     """
-    raise NotImplementedError("TODO Kiên: load_rows()")
+    raise NotImplementedError("TODO: load_rows()")
 
 
 def metric_value(row: Dict[str, object], metric: str) -> Tuple[float, float, float]:
@@ -62,7 +62,7 @@ def metric_value(row: Dict[str, object], metric: str) -> Tuple[float, float, flo
     k = W + 0.5·D làm tròn xuống (xấp xỉ, ghi chú trong báo cáo). n = games.
     metric không thuộc METRICS → ValueError.
     """
-    raise NotImplementedError("TODO Kiên: metric_value()")
+    raise NotImplementedError("TODO: metric_value()")
 
 
 def build_figure(rows: Sequence[Dict[str, object]], metric: str, title: Optional[str] = None):
@@ -79,14 +79,14 @@ def build_figure(rows: Sequence[Dict[str, object]], metric: str, title: Optional
       - ax.legend(); ax.grid(alpha=0.3);
       - title mặc định: f"Bàn {board}×{board} vs {opponent}, {games} ván/điểm".
     """
-    raise NotImplementedError("TODO Kiên: build_figure()")
+    raise NotImplementedError("TODO: build_figure()")
 
 
 def plot_c_iteration(rows: Sequence[Dict[str, object]], metric: str, out_prefix: str,
                      title: Optional[str] = None) -> List[str]:
     """Gọi build_figure rồi lưu <out_prefix>.png (dpi=200) và <out_prefix>.pdf; tạo thư mục nếu chưa có;
     đóng hình (plt.close(fig)); trả [đường dẫn png, đường dẫn pdf]."""
-    raise NotImplementedError("TODO Kiên: plot_c_iteration()")
+    raise NotImplementedError("TODO: plot_c_iteration()")
 
 
 def table_markdown(rows: Sequence[Dict[str, object]], metric: str) -> str:
@@ -95,9 +95,9 @@ def table_markdown(rows: Sequence[Dict[str, object]], metric: str) -> str:
     Tiêu đề: | Iteration | c = 0.5 | c = 1 | c = 1.4 | c = 2 |   (dùng f"c = {c:g}")
     Ô: phần trăm 1 chữ số thập phân + (k/n), ví dụ "92.0% (46/50)" với k theo metric
        (no_loss: W+D, win: W; score: ghi "46.0% (W=0, D=46)").
-    Cuối bảng: dòng trống + "Nguồn: data/kien_sweep_c*.csv – python -m tools.plots".
+    Cuối bảng: dòng trống + "Nguồn: data/sweep_c*.csv – python -m tools.plots".
     """
-    raise NotImplementedError("TODO Kiên: table_markdown()")
+    raise NotImplementedError("TODO: table_markdown()")
 
 
 # ----------------------------------------------------------------- VIẾT SẴN
@@ -107,7 +107,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     except (AttributeError, ValueError):  # pragma: no cover
         pass
     parser = argparse.ArgumentParser(description="Hình 1 + Bảng 3: iteration – tỷ lệ, mỗi c một đường")
-    parser.add_argument("csv", nargs="+", help='CSV của verify_mcts, cho phép glob: "data/kien_sweep_c*.csv"')
+    parser.add_argument("csv", nargs="+", help='CSV của verify_mcts, cho phép glob: "data/sweep_c*.csv"')
     parser.add_argument("--metric", choices=METRICS, default="no_loss_rate")
     parser.add_argument("--out", default="figures/hinh1_c_iteration", help="tiền tố file hình (không đuôi)")
     parser.add_argument("--table", default="tables/bang3_c_iteration.md")

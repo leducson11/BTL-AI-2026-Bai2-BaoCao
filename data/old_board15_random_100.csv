@@ -1,0 +1,2 @@
+board,k,opponent,iterations,c,rollout,final_policy,games,W,D,L,win_rate,no_loss_rate,avg_move_s,seed
+15,5,random,100,1.4,random,max_n,50,41,0,9,0.82,0.82,0.8085723301727825,1

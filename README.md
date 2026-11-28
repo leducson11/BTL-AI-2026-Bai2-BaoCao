@@ -62,7 +62,7 @@ Mọi script có hai cờ:
 | `exp_root_stats` | `data/root_stats_*.csv` | Bảng 4: W, N, W/N tại nút gốc |
 | `exp_n_vs_wn` | `data/n_vs_wn.csv` | Bảng 5: chọn nước theo N và theo W/N |
 | `exp_mcts_wdl` | `data/mcts_*.csv` | Bảng 2: thắng/hoà/thua của MCTS (3×3 và bàn 5 quân) |
-| `exp_rollout` | `data/rollout.csv` | Bảng 6: rollout ngẫu nhiên vs heuristic |
+| `exp_rollout` | `data/rollout_random.csv`, `data/rollout_heuristic.csv` | Bảng 6: rollout ngẫu nhiên vs heuristic, cùng đối thủ Minimax trên 3×3, iteration {50, 100, 200, 500}, 50 ván/mức |
 
 Ví dụ:
 
@@ -70,3 +70,17 @@ Ví dụ:
 python -m scripts.exp_c_sweep --dry-run    # xem lệnh
 python -m scripts.exp_c_sweep              # chạy thật
 ```
+
+Số liệu không sinh bởi script trong repo:
+- **`data/old_*.csv`, `data/old_exhaustive.txt`:** MCTS thuần (chưa có ưu tiên thắng/chặn ở gốc), đo bằng `verify_mcts.py` ở commit `be5ebf8` của repo Bài 1, các lệnh `--threshold 100 200 500 1000 2000 5000 --opponent perfect`, `--opponent random`, `--opponent self`, `--board 15 --k 5 --iterations 100`, `--exhaustive`, seed 1.
+- **`data/rollout_toan_n20.csv`:** gõ lại từ báo cáo rollout của repo Bài 1 (`benchmark_rollout.py --games 20 --seed 100`). Mỗi cấu hình 10–20 ván nên chỉ dùng để tham khảo.
+
+## 5. Sinh bảng và báo cáo
+
+```powershell
+python -m tools.tables bang2 --out tables/bang2_mcts_wdl.md     # Bảng 2 từ data/mcts_*.csv, data/old_*.csv
+python -m tools.tables bang6 --out tables/bang6_rollout.md      # Bảng 6 (+ 6b tham khảo)
+python -m tools.build_report                                    # ghép report/parts/*.md → report/BaoCao.md + report/BaoCao.docx
+```
+
+`build_report` đọc danh sách thành viên ở `report/thanh_vien.txt` (mỗi dòng một người) để in trang bìa. Lệnh cũng cảnh báo nếu Tóm tắt vượt 200 âm tiết, còn chỗ trống chưa điền hoặc thiếu hình.

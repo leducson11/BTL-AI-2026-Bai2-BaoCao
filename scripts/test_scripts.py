@@ -50,6 +50,18 @@ class OtherScriptTests(unittest.TestCase):
         self.assertEqual(arg_after(main_cmd, "--iterations"), "1000")
         self.assertEqual(arg_after(main_cmd, "--moves"), "1,1")
 
+    def test_root_stats_disagreement_ignores_ties(self):
+        tie = ("    Nước         W      N    W/N     UCT\n"
+               "  (0, 2)       3.5     10  0.350   1.246\n"
+               "  (0, 0)       3.5     10  0.350   1.246\n"
+               "  (2, 0)       0.0      5  0.000   1.267\n")
+        rows = exp_root_stats.parse_root_table(tie)
+        self.assertEqual(rows[0], ("(0, 2)", 3.5, 10, 0.35))
+        self.assertFalse(exp_root_stats.clear_disagreement(rows))      # chỉ hoà điểm → không tính
+        clear = rows + [("(1, 0)", 3.0, 4, 0.75)]                       # W/N cao hơn hẳn, N nhỏ hơn hẳn
+        self.assertTrue(exp_root_stats.clear_disagreement(clear))
+        self.assertFalse(exp_root_stats.clear_disagreement([]))
+
     def test_n_vs_wn_both_policies(self):
         (cmd,) = exp_n_vs_wn.build_commands(False)
         self.assertEqual(arg_after(cmd, "--final-policy"), "both")

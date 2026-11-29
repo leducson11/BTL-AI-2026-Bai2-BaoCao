@@ -1,15 +1,11 @@
-"""Bảng 1 – Số nút Minimax thuần vs Alpha-Beta (MA-F5, RE-AC3.1).
-
-KHUNG: các phần đánh dấu "VIẾT SẴN" đã chạy được; ba hàm `measure`, `run`, `to_markdown`
-đang `raise NotImplementedError` – điền thân hàm cho tới khi `tools/test_count_nodes.py` pass.
+"""Bảng 1 – Số nút Minimax thuần vs Alpha-Beta trên cùng thế cờ, cùng độ sâu (MA-F5, RE-AC3.1).
 
 Chạy (từ gốc repo Bai2):
     python -m tools.count_nodes --csv data/nodes.csv --md tables/bang1_nodes.md
     python -m tools.count_nodes --positions 3x3_C 5x5 --csv _quick/nodes.csv     # thử nhanh
 
-Ghi chú đo được (28/11/2026, máy phát triển): `3x3_rong` Minimax thuần = 549 945 nút nhưng mất ~77 s;
-toàn bộ bảng ~ 1,5–2 phút. Mọi thế đã kiểm: bên đi KHÔNG có nước thắng/chặn ngay ở gốc (nếu có,
-MinimaxAI trả nước luôn và đếm 0 nút).
+`3x3_rong` Minimax thuần duyệt 549 945 nút (~77 s); toàn bộ bảng ~ 1,5–2 phút. Mọi thế trong POSITIONS
+đã được kiểm: bên đi KHÔNG có nước thắng/chặn ngay ở gốc (nếu có, MinimaxAI trả nước luôn và đếm 0 nút).
 """
 
 from __future__ import annotations
@@ -24,7 +20,6 @@ from typing import Dict, List, Optional, Sequence
 from tictactoe.game import TicTacToeGame
 from tictactoe.minimax import MinimaxAI
 
-# ----------------------------------------------------------------- VIẾT SẴN
 # depth None = tìm trọn (MinimaxAI tự tìm hết cây khi bàn còn ít ô trống).
 POSITIONS: Dict[str, Dict[str, object]] = {
     "3x3_rong": {"board": 3, "k": 3, "moves": [], "depths": [None]},
@@ -40,7 +35,7 @@ CSV_COLUMNS = ["position", "board", "k", "depth", "algo", "nodes", "pruned", "ti
 
 
 def build_game(name: str) -> TicTacToeGame:
-    """VIẾT SẴN. Dựng thế cờ theo tên trong POSITIONS (X đi trước, luân phiên)."""
+    """Dựng thế cờ theo tên trong POSITIONS (X đi trước, luân phiên)."""
     spec = POSITIONS[name]
     game = TicTacToeGame(board_size=int(spec["board"]), win_length=int(spec["k"]))
     for move in spec["moves"]:
@@ -50,50 +45,65 @@ def build_game(name: str) -> TicTacToeGame:
 
 
 def depth_label(depth: Optional[int]) -> str:
-    """VIẾT SẴN. None → 'full'."""
+    """None → 'full' (tìm trọn cây)."""
     return "full" if depth is None else str(depth)
 
 
-# ----------------------------------------------------------------- KIÊN VIẾT
 def measure(game: TicTacToeGame, depth: Optional[int], alpha_beta: bool) -> Dict[str, object]:
-    """Đo một lần tìm kiếm. Trả dict có đúng các khoá: nodes, pruned, time_s, best_move.
-
-    Gợi ý:
-      1. ai = MinimaxAI(depth=depth, alpha_beta=alpha_beta)
-      2. t = time.perf_counter(); move = ai.get_move(game.copy()); dt = time.perf_counter() - t
-         (dùng game.copy() để KHÔNG sửa thế cờ gốc)
-      3. stats = ai.last_stats  →  nodes = stats["nodes"], pruned = stats["pruned"]
-      4. Nếu nodes == 0 → raise RuntimeError (thế có nước thắng/chặn ngay, không đo được).
-      5. return {"nodes": ..., "pruned": ..., "time_s": round(dt, 4), "best_move": move}
-    """
-    raise NotImplementedError("TODO: measure()")
+    """Một lần tìm kiếm trên bản sao của `game`; trả nodes, pruned, time_s, best_move."""
+    ai = MinimaxAI(depth=depth, alpha_beta=alpha_beta)
+    start = time.perf_counter()
+    move = ai.get_move(game.copy())          # bản sao: không đụng thế cờ gốc
+    elapsed = time.perf_counter() - start
+    stats = ai.last_stats
+    if stats["nodes"] == 0:
+        raise RuntimeError("Thế cờ có nước thắng/chặn ngay ở gốc – MinimaxAI không tìm kiếm nên không đo được.")
+    return {"nodes": stats["nodes"], "pruned": stats["pruned"], "time_s": round(elapsed, 4), "best_move": move}
 
 
 def run(names: Optional[Sequence[str]] = None) -> List[Dict[str, object]]:
-    """Chạy mọi (thế, độ sâu) trong `names` (mặc định: tất cả POSITIONS, đúng thứ tự khai báo).
+    """Mỗi (thế, độ sâu) sinh 2 dòng: minimax rồi alphabeta; dòng alphabeta có % giảm nút và cờ cùng nước."""
+    rows: List[Dict[str, object]] = []
+    for name in (names or list(POSITIONS)):
+        spec = POSITIONS[name]
+        for depth in spec["depths"]:
+            game = build_game(name)
+            result = {}
+            for algo, pruning in (("minimax", False), ("alphabeta", True)):
+                result[algo] = measure(game, depth, pruning)
+                print(f"{name:9} độ sâu {depth_label(depth):4} {algo:9} {result[algo]['nodes']:>8} nút "
+                      f"{result[algo]['time_s']:.2f} s", flush=True)
+            mm, ab = result["minimax"], result["alphabeta"]
+            for algo in ("minimax", "alphabeta"):
+                r = result[algo]
+                rows.append({
+                    "position": name, "board": spec["board"], "k": spec["k"], "depth": depth_label(depth),
+                    "algo": algo, "nodes": r["nodes"], "pruned": r["pruned"], "time_s": r["time_s"],
+                    "best_move": str(r["best_move"]),
+                    "reduction_pct": round(100 * (1 - ab["nodes"] / mm["nodes"]), 1) if algo == "alphabeta" else "",
+                    "same_move": (ab["best_move"] == mm["best_move"]) if algo == "alphabeta" else "",
+                })
+    return rows
 
-    Mỗi (thế, độ sâu) sinh ĐÚNG 2 dòng theo thứ tự: algo="minimax" rồi algo="alphabeta".
-    Mỗi dòng là dict có đủ khoá CSV_COLUMNS:
-      position, board, k, depth (dùng depth_label), algo, nodes, pruned, time_s, best_move (chuỗi "(r, c)"),
-      reduction_pct: chỉ ở dòng alphabeta = round(100 * (1 - nodes_AB / nodes_MM), 1); dòng minimax để "",
-      same_move:     chỉ ở dòng alphabeta = (best_move_AB == best_move_MM); dòng minimax để "".
-    In tiến độ ra màn hình (print) vì 3x3_rong thuần mất ~77 s.
-    """
-    raise NotImplementedError("TODO: run()")
+
+def _thousands(n: object) -> str:
+    return f"{int(n):,}".replace(",", " ")
 
 
 def to_markdown(rows: Sequence[Dict[str, object]]) -> str:
-    """Bảng Markdown cho báo cáo – MỘT dòng cho mỗi (thế, độ sâu), ghép dòng minimax + alphabeta.
+    """Bảng 1 dạng Markdown: một dòng cho mỗi (thế, độ sâu), ghép dòng minimax với dòng alphabeta."""
+    lines = ["| Thế cờ | Bàn | Độ sâu | Nút Minimax | Nút Alpha-Beta | Giảm (%) | t Minimax (s) | "
+             "t Alpha-Beta (s) | Cùng nước? |",
+             "|---|---|---|---|---|---|---|---|---|"]
+    for mm, ab in zip(rows[0::2], rows[1::2]):
+        same = "có" if ab["same_move"] in (True, "True") else "không"
+        lines.append(f"| {mm['position']} | {mm['board']}×{mm['board']}, k={mm['k']} | {mm['depth']} | "
+                     f"{_thousands(mm['nodes'])} | {_thousands(ab['nodes'])} | {ab['reduction_pct']} | "
+                     f"{mm['time_s']} | {ab['time_s']} | {same} |")
+    lines += ["", "Nguồn: data/nodes.csv – python -m tools.count_nodes", ""]
+    return "\n".join(lines)
 
-    Tiêu đề cột đúng thứ tự:
-      | Thế cờ | Bàn | Độ sâu | Nút Minimax | Nút Alpha-Beta | Giảm (%) | t Minimax (s) | t Alpha-Beta (s) | Cùng nước? |
-    Bàn ghi dạng "3×3, k=3". Số nút có dấu cách nghìn kiểu "549 945" (gợi ý: f"{n:,}".replace(",", " ")).
-    Cuối bảng thêm một dòng trống rồi: "Nguồn: data/nodes.csv – python -m tools.count_nodes".
-    """
-    raise NotImplementedError("TODO: to_markdown()")
 
-
-# ----------------------------------------------------------------- VIẾT SẴN
 def write_csv(rows: Sequence[Dict[str, object]], path: str) -> None:
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "w", newline="", encoding="utf-8") as handle:

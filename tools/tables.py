@@ -1,6 +1,9 @@
-"""Sinh Bảng 2 (thắng/hoà/thua của MCTS) và Bảng 6 (rollout ngẫu nhiên vs heuristic) từ CSV.
+"""Sinh Bảng 2 (thắng/hoà/thua của MCTS), Bảng 4 (W, N, W/N tại gốc), Bảng 5 (chọn theo N vs W/N)
+và Bảng 6 (rollout ngẫu nhiên vs heuristic) từ CSV.
 
     python -m tools.tables bang2 --out tables/bang2_mcts_wdl.md
+    python -m tools.tables bang4 --out tables/bang4_root_stats.md
+    python -m tools.tables bang5 --out tables/bang5_n_vs_wn.md
     python -m tools.tables bang6 --out tables/bang6_rollout.md
 
 Đầu vào là CSV của `python -m tictactoe.verify_mcts ... --csv` (cột board,k,opponent,iterations,c,rollout,
@@ -137,6 +140,58 @@ def toan_table(rows: List[Dict[str, object]], source: str) -> str:
     return "\n".join(lines)
 
 
+def load_root_stats(path: str) -> List[Dict[str, object]]:
+    """CSV của `verify_mcts --root-stats --csv` (move,W,N,WN,uct). W là số thực (hoà tính 0,5)."""
+    if not os.path.exists(path):
+        raise FileNotFoundError(f"Chưa có số liệu: {path} – chạy python -m scripts.exp_root_stats trước.")
+    with open(path, encoding="utf-8") as handle:
+        return [{"move": r["move"], "W": float(r["W"]), "N": int(r["N"]), "WN": float(r["WN"]),
+                 "uct": float(r["uct"])} for r in csv.DictReader(handle)]
+
+
+def root_stats_table(rows: List[Dict[str, object]], source: str, top: Optional[int] = None) -> str:
+    """Bảng 4: W, N, W/N, UCT của các nước con tại gốc; ★ = N lớn nhất, ◆ = W/N lớn nhất."""
+    best_n = max(r["N"] for r in rows)
+    best_wn = max(r["WN"] for r in rows)
+    shown = sorted(rows, key=lambda r: (-r["N"], -r["WN"]))[:top]
+    lines = ["| Nước | W | N | W/N | UCT | Ghi chú |", "|---|---|---|---|---|---|"]
+    for r in shown:
+        marks = " ".join(m for m, hit in (("★ N lớn nhất", r["N"] == best_n), ("◆ W/N lớn nhất", r["WN"] == best_wn)) if hit)
+        lines.append(f"| {r['move']} | {r['W']:.1f} | {r['N']} | {r['WN']:.3f} | {r['uct']:.3f} | {marks} |")
+    lines += ["", f"Nguồn: {source}", ""]
+    return "\n".join(lines)
+
+
+def n_vs_wn_table(rows: List[Dict[str, object]], source: str) -> str:
+    """Bảng 5: chọn nước cuối theo N lớn nhất (max_n) và theo W/N lớn nhất (max_wn) ở từng mức iteration."""
+    by_key = {(r["final_policy"], r["iterations"]): r for r in rows}
+    lines = ["| Iteration | Theo N: W/D/L | Theo N: không thua | Theo W/N: W/D/L | Theo W/N: không thua | "
+             "Δ không thua (W/N − N, điểm %) |",
+             "|---|---|---|---|---|---|"]
+    for it in sorted({r["iterations"] for r in rows}):
+        n_row, wn_row = by_key.get(("max_n", it)), by_key.get(("max_wn", it))
+        if n_row is None or wn_row is None:
+            raise ValueError(f"Thiếu dòng max_n hoặc max_wn cho iteration {it}")
+        nl_n = (n_row["W"] + n_row["D"]) / n_row["games"]
+        nl_wn = (wn_row["W"] + wn_row["D"]) / wn_row["games"]
+        lines.append(f"| {it} | {n_row['W']}/{n_row['D']}/{n_row['L']} | {pct(nl_n)} | "
+                     f"{wn_row['W']}/{wn_row['D']}/{wn_row['L']} | {pct(nl_wn)} | {100 * (nl_wn - nl_n):+.1f} |")
+    lines += ["", f"Nguồn: {source}", ""]
+    return "\n".join(lines)
+
+
+def build_bang4(main_path="data/root_stats_main.csv", other_path="data/root_stats_khac.csv") -> str:
+    text = root_stats_table(load_root_stats(main_path), f"{main_path} – python -m scripts.exp_root_stats")
+    if os.path.exists(other_path):
+        text += ("\n**Ví dụ N lớn nhất ≠ W/N lớn nhất** (ngân sách nhỏ, cùng thế cờ):\n\n"
+                 + root_stats_table(load_root_stats(other_path), f"{other_path} – python -m scripts.exp_root_stats"))
+    return text
+
+
+def build_bang5(path="data/n_vs_wn.csv") -> str:
+    return n_vs_wn_table(load_csv(path), f"{path} – python -m scripts.exp_n_vs_wn")
+
+
 def build_bang2(sources=BANG2_SOURCES) -> str:
     groups, used, missing = [], [], []
     for path, label, required in sources:
@@ -163,11 +218,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         sys.stdout.reconfigure(encoding="utf-8")
     except (AttributeError, ValueError):  # pragma: no cover
         pass
-    parser = argparse.ArgumentParser(description="Sinh Bảng 2 và Bảng 6 từ CSV")
-    parser.add_argument("table", choices=["bang2", "bang6"])
+    parser = argparse.ArgumentParser(description="Sinh Bảng 2, 4, 5, 6 từ CSV")
+    parser.add_argument("table", choices=["bang2", "bang4", "bang5", "bang6"])
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
-    text = build_bang2() if args.table == "bang2" else build_bang6()
+    builders = {"bang2": build_bang2, "bang4": build_bang4, "bang5": build_bang5, "bang6": build_bang6}
+    text = builders[args.table]()
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as handle:
         handle.write(text)

@@ -1,6 +1,6 @@
 # Tóm tắt
 
-Báo cáo xem trò chơi k quân thẳng hàng (Tic-Tac-Toe 3×3 và bàn 5 quân) như một bài toán ra quyết định đối kháng mà AI có thể giải. Nhóm cài đặt Minimax với cắt tỉa Alpha-Beta và hàm lượng giá theo cửa sổ, cùng MCTS-UCT với rollout ngẫu nhiên và rollout heuristic. Mỗi cấu hình được đánh giá qua 50 ván có đổi lượt đi trước. Trên cây 3×3 trọn vẹn (549 945 nút), Alpha-Beta giảm [..]% số nút mà vẫn chọn cùng nước. MCTS không thua ván nào trước đối thủ tối ưu từ 2 000 iteration, kể cả khi duyệt toàn bộ 561 nhánh phản ứng của đối thủ; [..]. Rollout heuristic đạt 100% không thua chỉ với 50 iteration, trong khi rollout ngẫu nhiên cần 500. Trên bàn 9×9, MCTS 200 iteration thua cả 50 ván trước Minimax độ sâu 3. Kết luận: MCTS-UCT đủ mạnh để không thua ở Tic-Tac-Toe, còn trên bàn lớn chất lượng ước lượng ở lá quyết định sức mạnh. Đó là bài học dẫn tới value network.
+Báo cáo xem trò chơi k quân thẳng hàng (Tic-Tac-Toe 3×3 và bàn 5 quân) như một bài toán ra quyết định đối kháng mà AI có thể giải. Nhóm cài đặt Minimax với cắt tỉa Alpha-Beta và hàm lượng giá theo cửa sổ, cùng MCTS-UCT với rollout ngẫu nhiên và rollout heuristic. Mỗi cấu hình được đánh giá qua 50 ván có đổi lượt đi trước. Trên cây 3×3 trọn vẹn (549 945 nút), Alpha-Beta giảm 99,4% số nút mà vẫn chọn cùng nước. Từ 2 000 iteration, MCTS không thua ván nào trước đối thủ tối ưu với mọi c từ 0,5 đến 2,0, và không thua trên toàn bộ 561 nhánh phản ứng của đối thủ. Rollout heuristic đạt 100% không thua chỉ với 50 iteration, trong khi rollout ngẫu nhiên cần 500. Trên bàn 9×9, MCTS 200 iteration thua cả 50 ván trước Minimax độ sâu 3. Kết luận: MCTS-UCT đủ mạnh để không thua ở Tic-Tac-Toe, còn trên bàn lớn chất lượng ước lượng ở lá quyết định sức mạnh. Đó là bài học dẫn tới value network.
 
 ## 1. Giới thiệu
 
@@ -182,7 +182,7 @@ Trên bàn 10×10 và 15×15, rollout heuristic thắng 80–100% các ván đ�
 - **MCTS thuần:** thua 14/50 ván ở 100 iteration, số ván thua giảm dần, và không thua ván nào từ 2 000 iteration.
 - **Kiểm tra toàn diện:** ở 5 000 iteration, MCTS không thua trên toàn bộ 561 nhánh phản ứng của đối thủ.
 - **Có luật ưu tiên ở gốc:** MCTS 5 000 iteration hoà cả 50 ván với `MinimaxAI` tối ưu.
-- **Ảnh hưởng của c:** [Hình 1: ngưỡng iteration đạt 100% không thua theo từng giá trị c.]
+- **Ảnh hưởng của c:** Hình 1 và Bảng 3 lặp lại thực nghiệm với c ∈ {0,5; 1,0; 1,4; 2,0}. c = 0,5 và c = 1,0 đạt 100% không thua từ 1 000 iteration, c = 2,0 từ 2 000. c = 1,4 đạt từ 500, nhưng ở 1 000 còn thua 1 ván. Từ 2 000 iteration, mọi giá trị c đều không thua ván nào.
 
 Kết quả này phù hợp với lý thuyết. UCT bảo đảm mọi nước đều được thử lại vô hạn lần khi số iteration tăng. Xác suất chọn sai nước tối ưu tại gốc tiến về 0 khi số iteration → ∞, tức MCTS-UCT hội tụ về lời giải minimax [3]. Với ngân sách hữu hạn, các ván thua đến từ những đòn chiến thuật hiếm mà cây chưa kịp khám phá đủ sâu, điển hình là đối thủ tạo hai đường thắng cùng lúc. Luật ưu tiên thắng/chặn ở gốc vá bớt lỗi này, nên giúp MCTS không thua với ít iteration hơn.
 

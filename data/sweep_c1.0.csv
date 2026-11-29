@@ -1,0 +1,7 @@
+board,k,opponent,iterations,c,rollout,final_policy,games,W,D,L,win_rate,no_loss_rate,avg_move_s,seed
+3,3,minimax,100,1.0,random,max_n,50,0,43,7,0.0,0.86,0.08252484862385728,1
+3,3,minimax,200,1.0,random,max_n,50,0,45,5,0.0,0.9,0.13014108181819625,1
+3,3,minimax,500,1.0,random,max_n,50,0,46,4,0.0,0.92,0.32271515656109806,1
+3,3,minimax,1000,1.0,random,max_n,50,0,50,0,0.0,1.0,0.45461719199995665,1
+3,3,minimax,2000,1.0,random,max_n,50,0,50,0,0.0,1.0,1.0578165608889767,1
+3,3,minimax,5000,1.0,random,max_n,50,0,50,0,0.0,1.0,2.414694067555667,1

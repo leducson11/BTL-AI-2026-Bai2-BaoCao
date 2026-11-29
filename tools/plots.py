@@ -3,9 +3,6 @@
 Đầu vào: các CSV do `python -m tictactoe.verify_mcts --threshold ... --csv ...` sinh ra, cột:
     board,k,opponent,iterations,c,rollout,final_policy,games,W,D,L,win_rate,no_loss_rate,avg_move_s,seed
 
-KHUNG: `main()` và hằng số đã VIẾT SẴN; các hàm còn lại `raise NotImplementedError` –
-điền thân hàm cho tới khi `tools/test_plots.py` pass.
-
 Chạy (từ gốc repo Bai2):
     python -m tools.plots "data/sweep_c*.csv" --metric no_loss_rate \
         --out figures/hinh1_c_iteration --table tables/bang3_c_iteration.md
@@ -21,86 +18,150 @@ import os
 import sys
 from typing import Dict, List, Optional, Sequence, Tuple
 
-# ----------------------------------------------------------------- VIẾT SẴN
 METRICS = ("no_loss_rate", "win_rate", "score")
 METRIC_LABELS = {
     "no_loss_rate": "Tỷ lệ không thua (W+D)/n",
     "win_rate": "Tỷ lệ thắng W/n",
     "score": "Điểm (W + 0.5·D)/n",
 }
+OPPONENT_LABELS = {"minimax": "Minimax", "perfect": "bộ giải tối ưu", "random": "người chơi ngẫu nhiên",
+                   "self": "chính nó"}
 INT_COLUMNS = ("board", "k", "iterations", "games", "W", "D", "L", "seed")
 FLOAT_COLUMNS = ("c", "win_rate", "no_loss_rate", "avg_move_s")
 MARKERS = ("o", "s", "^", "D", "v", "P")
 LINESTYLES = ("-", "--", "-.", ":", "-", "--")
 
 
-# ----------------------------------------------------------------- KIÊN VIẾT
 def wilson(k: int, n: int, z: float = 1.96) -> Tuple[float, float]:
-    """Khoảng tin cậy Wilson 95% cho tỷ lệ k/n.
-
-    Công thức: p = k/n;  mẫu = 1 + z²/n;  tâm = (p + z²/(2n)) / mẫu;
-               nửa = z · sqrt(p(1−p)/n + z²/(4n²)) / mẫu;  trả (max(0, tâm − nửa), min(1, tâm + nửa)).
-    n == 0 → (nan, nan).  Ví dụ: wilson(25, 50) ≈ (0.366, 0.634).
-    """
-    raise NotImplementedError("TODO: wilson()")
+    """Khoảng tin cậy Wilson 95% cho tỷ lệ k/n; n = 0 → (nan, nan)."""
+    if n == 0:
+        return (math.nan, math.nan)
+    p = k / n
+    denominator = 1 + z * z / n
+    center = (p + z * z / (2 * n)) / denominator
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denominator
+    return (max(0.0, center - half), min(1.0, center + half))
 
 
 def load_rows(patterns: Sequence[str]) -> List[Dict[str, object]]:
-    """Đọc mọi CSV khớp các mẫu (hỗ trợ glob, vì PowerShell/cmd KHÔNG tự mở rộng dấu *).
-
-    Gợi ý: với mỗi pattern dùng sorted(glob.glob(pattern)) (nếu không khớp file nào mà pattern là
-    đường dẫn có thật thì dùng chính nó); csv.DictReader(encoding="utf-8"); ép kiểu cột trong
-    INT_COLUMNS → int, FLOAT_COLUMNS → float; các cột khác giữ chuỗi. Không có file nào → ValueError.
-    """
-    raise NotImplementedError("TODO: load_rows()")
+    """Đọc mọi CSV khớp các mẫu (tự mở rộng glob vì PowerShell/cmd không làm việc này), ép kiểu số."""
+    files: List[str] = []
+    for pattern in patterns:
+        matched = sorted(glob.glob(pattern))
+        files += matched or ([pattern] if os.path.exists(pattern) else [])
+    if not files:
+        raise ValueError(f"Không có file CSV nào khớp {list(patterns)} – chạy python -m scripts.exp_c_sweep trước.")
+    rows: List[Dict[str, object]] = []
+    for path in files:
+        with open(path, encoding="utf-8") as handle:
+            for row in csv.DictReader(handle):
+                for column in INT_COLUMNS:
+                    if column in row:
+                        row[column] = int(row[column])
+                for column in FLOAT_COLUMNS:
+                    if column in row:
+                        row[column] = float(row[column])
+                rows.append(row)
+    return rows
 
 
 def metric_value(row: Dict[str, object], metric: str) -> Tuple[float, float, float]:
-    """(giá trị, cận dưới, cận trên) của một dòng theo metric.
-
-    no_loss_rate: k = W + D;  win_rate: k = W;  score: giá trị = (W + 0.5·D)/n, CI tính bằng Wilson với
-    k = W + 0.5·D làm tròn xuống (xấp xỉ, ghi chú trong báo cáo). n = games.
-    metric không thuộc METRICS → ValueError.
-    """
-    raise NotImplementedError("TODO: metric_value()")
+    """(giá trị, cận dưới, cận trên CI 95%) của một dòng theo metric."""
+    n, w, d = int(row["games"]), int(row["W"]), int(row["D"])
+    if metric == "no_loss_rate":
+        k = w + d
+        value = k / n
+    elif metric == "win_rate":
+        k = w
+        value = k / n
+    elif metric == "score":
+        value = (w + 0.5 * d) / n
+        k = int(w + 0.5 * d)  # Wilson cho điểm là xấp xỉ (hoà tính nửa)
+    else:
+        raise ValueError(f"metric phải thuộc {METRICS}, nhận {metric!r}")
+    lo, hi = wilson(k, n)
+    return (value, lo, hi)
 
 
 def build_figure(rows: Sequence[Dict[str, object]], metric: str, title: Optional[str] = None):
-    """Dựng hình, trả (fig, ax) – KHÔNG ghi file (để test được).
+    """Dựng hình (fig, ax): mỗi c một đường, trục x log, thanh lỗi = CI Wilson 95%. Không ghi file."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
 
-    Gợi ý:
-      import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt   ← import TRONG hàm
-      - nhóm rows theo c (sắp tăng dần), trong mỗi nhóm sắp theo iterations;
-      - mỗi c một đường: ax.errorbar(x, y, yerr=[y−lo, hi−y], marker=MARKERS[i], linestyle=LINESTYLES[i],
-        capsize=3, label=f"c = {c:g}");
-      - ax.set_xscale("log"); ax.minorticks_off()   ← tắt nhãn phụ kiểu "3×10¹" của trục log;
-        ax.set_xticks(sorted x); ax.set_xticklabels([str(v) for v in x]);
-      - ax.set_ylim(0, 1.05); ax.set_xlabel("Số iteration"); ax.set_ylabel(METRIC_LABELS[metric]);
-      - ax.legend(); ax.grid(alpha=0.3);
-      - title mặc định: f"Bàn {board}×{board} vs {opponent}, {games} ván/điểm".
-    """
-    raise NotImplementedError("TODO: build_figure()")
+    fig, ax = plt.subplots(figsize=(7.5, 4.6))
+    iterations_seen = set()
+    lowest = 1.0
+    c_values = sorted({r["c"] for r in rows})
+    for i, c in enumerate(c_values):
+        group = sorted((r for r in rows if r["c"] == c), key=lambda r: r["iterations"])
+        x = [r["iterations"] for r in group]
+        # Dịch nhẹ từng c theo trục x (trục log) để thanh lỗi các đường không đè lên nhau; nhãn trục vẫn đúng.
+        shift = 1 + 0.04 * (i - (len(c_values) - 1) / 2)
+        values = [metric_value(r, metric) for r in group]
+        y = [v[0] for v in values]
+        errors = [[v[0] - v[1] for v in values], [v[2] - v[0] for v in values]]
+        ax.errorbar([xi * shift for xi in x], y, yerr=errors, marker=MARKERS[i % len(MARKERS)],
+                    linestyle=LINESTYLES[i % len(LINESTYLES)], capsize=3, linewidth=1.6, label=f"c = {c:g}")
+        iterations_seen.update(x)
+        lowest = min([lowest] + [v[1] for v in values])
+
+    ticks = sorted(iterations_seen)
+    ax.set_xscale("log")
+    ax.minorticks_off()                      # bỏ nhãn phụ kiểu "3×10¹" của trục log
+    ax.set_xticks(ticks)
+    ax.set_xticklabels([str(t) for t in ticks])
+    ax.set_ylim(max(0.0, math.floor(lowest * 10) / 10 - 0.1), 1.03)   # vừa khít dữ liệu, không cắt CI
+    ax.set_xlabel("Số iteration")
+    ax.set_ylabel(METRIC_LABELS[metric])
+    first = rows[0]
+    ax.set_title(title or (f"Bàn {first['board']}×{first['board']} (k = {first['k']}) đấu "
+                           f"{OPPONENT_LABELS.get(first['opponent'], first['opponent'])}, {first['games']} ván/điểm"))
+    ax.legend(title="Hệ số c")
+    ax.grid(alpha=0.3)
+    fig.tight_layout()
+    return fig, ax
 
 
 def plot_c_iteration(rows: Sequence[Dict[str, object]], metric: str, out_prefix: str,
                      title: Optional[str] = None) -> List[str]:
-    """Gọi build_figure rồi lưu <out_prefix>.png (dpi=200) và <out_prefix>.pdf; tạo thư mục nếu chưa có;
-    đóng hình (plt.close(fig)); trả [đường dẫn png, đường dẫn pdf]."""
-    raise NotImplementedError("TODO: plot_c_iteration()")
+    """Lưu <out_prefix>.png (200 dpi) và <out_prefix>.pdf; trả [png, pdf]."""
+    import matplotlib.pyplot as plt
+
+    fig, _ = build_figure(rows, metric, title)
+    os.makedirs(os.path.dirname(os.path.abspath(out_prefix)), exist_ok=True)
+    paths = [out_prefix + ".png", out_prefix + ".pdf"]
+    fig.savefig(paths[0], dpi=200)
+    fig.savefig(paths[1])
+    plt.close(fig)
+    return paths
 
 
 def table_markdown(rows: Sequence[Dict[str, object]], metric: str) -> str:
-    """Bảng 3 dạng Markdown: mỗi DÒNG một iteration (tăng dần), mỗi CỘT một c (tăng dần).
+    """Bảng 3: mỗi dòng một iteration, mỗi cột một c; ô = 'xx.x% (k/n)'."""
+    c_values = sorted({r["c"] for r in rows})
+    iterations = sorted({r["iterations"] for r in rows})
+    lookup = {(r["c"], r["iterations"]): r for r in rows}
+    lines = ["| Iteration | " + " | ".join(f"c = {c:g}" for c in c_values) + " |",
+             "|---" * (len(c_values) + 1) + "|"]
+    for it in iterations:
+        cells = []
+        for c in c_values:
+            r = lookup.get((c, it))
+            if r is None:
+                cells.append("—")
+                continue
+            value = metric_value(r, metric)[0]
+            if metric == "score":
+                cells.append(f"{100 * value:.1f}% (W={r['W']}, D={r['D']})")
+            else:
+                k = r["W"] + r["D"] if metric == "no_loss_rate" else r["W"]
+                cells.append(f"{100 * value:.1f}% ({k}/{r['games']})")
+        lines.append(f"| {it} | " + " | ".join(cells) + " |")
+    lines += ["", "Nguồn: data/sweep_c*.csv – python -m tools.plots", ""]
+    return "\n".join(lines)
 
-    Tiêu đề: | Iteration | c = 0.5 | c = 1 | c = 1.4 | c = 2 |   (dùng f"c = {c:g}")
-    Ô: phần trăm 1 chữ số thập phân + (k/n), ví dụ "92.0% (46/50)" với k theo metric
-       (no_loss: W+D, win: W; score: ghi "46.0% (W=0, D=46)").
-    Cuối bảng: dòng trống + "Nguồn: data/sweep_c*.csv – python -m tools.plots".
-    """
-    raise NotImplementedError("TODO: table_markdown()")
 
-
-# ----------------------------------------------------------------- VIẾT SẴN
 def main(argv: Optional[Sequence[str]] = None) -> int:
     try:
         sys.stdout.reconfigure(encoding="utf-8")

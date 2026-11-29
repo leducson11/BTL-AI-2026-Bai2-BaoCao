@@ -1,13 +1,15 @@
 """Bảng 4 (W, N, W/N tại gốc) + tìm ví dụ "N max ≠ W/N max" cho RQ4 (MC-F3, MC-F4).
 
 Bước 1: thế X đã đi tâm, O đi (--moves "1,1"), 1000 iteration, seed 7 → data/root_stats_main.csv
-Bước 2: thử seed 1..40 ở 60 iteration, dừng ở seed đầu tiên mà hai tiêu chí chọn KHÁC nước,
-        chạy lại seed đó kèm --csv → data/root_stats_khac.csv (nếu không tìm thấy: thử 30 iteration).
+Bước 2: thử seed 1..40 ở 60 iteration, dừng ở seed đầu tiên mà hai tiêu chí KHÁC nhau thật sự
+        (nước có W/N lớn nhất có W/N cao hơn hẳn và N nhỏ hơn hẳn nước có N lớn nhất – không tính trường hợp
+        hoà điểm), chạy lại seed đó kèm --csv → data/root_stats_khac.csv (nếu không tìm thấy: thử 30 iteration).
 
     python -m scripts.exp_root_stats
     python -m scripts.exp_root_stats --quick
 """
 
+import re
 import sys
 
 from scripts._run import base, ensure_dirs, parser, py, run_one, show
@@ -31,11 +33,33 @@ def build_commands(quick: bool):
     return [main_command(quick), probe_command(1, 60)]
 
 
+ROW_RE = re.compile(r"^\s*(\(\d+, \d+\))\s+([\d.]+)\s+(\d+)\s+([\d.]+)\s+([\d.]+)\s*$")
+
+
+def parse_root_table(output: str):
+    """Đọc bảng `Nước W N W/N UCT` mà verify_mcts --root-stats in ra → [(move, W, N, WN)]."""
+    rows = []
+    for line in output.splitlines():
+        m = ROW_RE.match(line)
+        if m:
+            rows.append((m.group(1), float(m.group(2)), int(m.group(3)), float(m.group(4))))
+    return rows
+
+
+def clear_disagreement(rows) -> bool:
+    """True nếu nước W/N lớn nhất có W/N > hẳn và N < hẳn nước N lớn nhất (bỏ qua hoà điểm/hoà lượt thăm)."""
+    if not rows:
+        return False
+    by_n = max(rows, key=lambda r: r[2])
+    by_wn = max(rows, key=lambda r: r[3])
+    return by_wn[3] > by_n[3] and by_wn[2] < by_n[2]
+
+
 def find_differing_seed(seeds, iterations_options):
     for iterations in iterations_options:
         for seed in seeds:
             out = run_one(probe_command(seed, iterations), capture=True).stdout or ""
-            if "trùng nhau: False" in out:
+            if clear_disagreement(parse_root_table(out)):
                 return seed, iterations
     return None
 

@@ -1,0 +1,19 @@
+position,board,k,depth,algo,nodes,pruned,time_s,best_move,reduction_pct,same_move
+3x3_rong,3,3,full,minimax,549945,0,94.2198,"(1, 1)",,
+3x3_rong,3,3,full,alphabeta,3325,1427,0.7211,"(1, 1)",99.4,True
+3x3_A,3,3,full,minimax,55504,0,7.7125,"(0, 0)",,
+3x3_A,3,3,full,alphabeta,1020,431,0.2184,"(0, 0)",98.2,True
+3x3_B,3,3,full,minimax,7331,0,0.9762,"(0, 1)",,
+3x3_B,3,3,full,alphabeta,250,105,0.0509,"(0, 1)",96.6,True
+3x3_C,3,3,full,minimax,1172,0,0.1366,"(0, 2)",,
+3x3_C,3,3,full,alphabeta,164,67,0.0191,"(0, 2)",86.0,True
+5x5,5,5,1,minimax,21,0,0.0152,"(1, 2)",,
+5x5,5,5,1,alphabeta,21,0,0.0314,"(1, 2)",0.0,True
+5x5,5,5,2,minimax,441,0,0.1998,"(1, 2)",,
+5x5,5,5,2,alphabeta,71,20,0.0528,"(1, 2)",83.9,True
+5x5,5,5,3,minimax,8421,0,10.4484,"(3, 1)",,
+5x5,5,5,3,alphabeta,730,76,0.6334,"(3, 1)",91.3,True
+15x15,15,5,1,minimax,40,0,0.4189,"(8, 7)",,
+15x15,15,5,1,alphabeta,40,0,0.3047,"(8, 7)",0.0,True
+15x15,15,5,2,minimax,1954,0,19.03,"(6, 7)",,
+15x15,15,5,2,alphabeta,130,39,0.8981,"(6, 7)",93.3,True

@@ -104,5 +104,45 @@ class Bang6Tests(unittest.TestCase):
         self.assertIn("cùng thời gian", text)
 
 
+class Bang4Tests(unittest.TestCase):
+    ROWS = [{"move": "(0, 0)", "W": 405.5, "N": 700, "WN": 0.579, "uct": 0.718},
+            {"move": "(2, 0)", "W": 3.0, "N": 3, "WN": 1.0, "uct": 1.9},
+            {"move": "(1, 0)", "W": 19.5, "N": 71, "WN": 0.275, "uct": 0.711}]
+
+    def test_marks_max_n_and_max_wn_and_sorts_by_n(self):
+        lines = data_lines(tables.root_stats_table(self.ROWS, "src"))
+        self.assertTrue(lines[0].startswith("| (0, 0) | 405.5 | 700 |"))   # W giữ phần lẻ 0,5
+        self.assertIn("★ N lớn nhất", lines[0])
+        self.assertIn("◆ W/N lớn nhất", lines[2])                       # N = 3 nhưng W/N = 1.0
+        self.assertNotIn("◆", lines[0])
+
+    def test_load_root_stats_keeps_half_points(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "r.csv")
+            with open(path, "w", newline="", encoding="utf-8") as fh:
+                writer = csv.DictWriter(fh, fieldnames=["move", "W", "N", "WN", "uct"])
+                writer.writeheader()
+                writer.writerow(self.ROWS[0])
+            (r,) = tables.load_root_stats(path)
+        self.assertEqual((r["W"], r["N"]), (405.5, 700))
+
+
+class Bang5Tests(unittest.TestCase):
+    def test_policies_side_by_side_with_delta(self):
+        rows = []
+        for policy, losses in (("max_n", 4), ("max_wn", 10)):
+            r = row(100, 0, 50 - losses, losses)
+            r["final_policy"] = policy
+            rows.append(r)
+        (line,) = data_lines(tables.n_vs_wn_table(rows, "src"))
+        self.assertIn("| 0/46/4 | 92.0% | 0/40/10 | 80.0% | -12.0 |", line)
+
+    def test_missing_policy_raises(self):
+        r = row(100, 0, 50, 0)
+        r["final_policy"] = "max_n"
+        with self.assertRaises(ValueError):
+            tables.n_vs_wn_table([r], "src")
+
+
 if __name__ == "__main__":
     unittest.main()

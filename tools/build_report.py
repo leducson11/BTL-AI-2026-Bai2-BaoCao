@@ -23,7 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PARTS = ["report/parts/son.md", "report/parts/kien.md"]
 TOP_ORDER = ["TT", "1", "2", "3", "4", "5", "6", "TLTK"]
 TITLE = "BÁO CÁO BÀI TẬP LỚN – TRÍ TUỆ NHÂN TẠO (INT3401) 2026–2027"
-SUBTITLE = "Bài 2: Các bài toán thực tế có thể giải quyết bằng AI – Tic-Tac-Toe với Minimax, Alpha-Beta và MCTS-UCT"
+SUBTITLE = "Bài 1: Tic-Tac-Toe với Minimax, Alpha-Beta và MCTS-UCT"
 ABSTRACT_LIMIT = 200
 
 HEADING = re.compile(r"^(#{1,3})\s+(.*\S)\s*$")

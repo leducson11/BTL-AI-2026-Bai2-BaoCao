@@ -1,6 +1,6 @@
-# Bài 2 – Báo cáo BTL Trí tuệ nhân tạo 2026–2027 (INT3401)
+# Báo cáo Bài 1 – BTL Trí tuệ nhân tạo 2026–2027 (INT3401)
 
-**Bài 2 (Bonus): Các bài toán thực tế có thể giải quyết bằng AI.** Báo cáo theo dàn ý của đề:
+**Bài 1 (bắt buộc): trò chơi Tic-Tac-Toe với Minimax + Alpha-Beta và MCTS-UCT.** Báo cáo theo dàn ý trong đề:
 - Tóm tắt (≤ 200 từ)
 - 1. Giới thiệu
 - 2. Phát biểu bài toán
@@ -9,7 +9,7 @@
 - 5. Kết quả
 - 6. Thảo luận
 
-Đối tượng là trò chơi Tic-Tac-Toe / k-quân-thẳng-hàng của Bài 1, giải bằng:
+Đối tượng là trò chơi Tic-Tac-Toe / k-quân-thẳng-hàng, giải bằng:
 - Minimax + cắt tỉa Alpha-Beta;
 - MCTS-UCT;
 - rollout ngẫu nhiên và rollout heuristic.
@@ -20,7 +20,7 @@ Repo này chứa code thực nghiệm, số liệu, hình, bảng và phần vi�
 
 ```
 tictactoe/   Code game/AI của Bài 1 (bản chụp TicTacToe_AI@e0a9b48, giữ nguyên – xem tictactoe/SNAPSHOT.md)
-tools/       Công cụ của Bài 2: plots.py (đồ thị iteration – tỷ lệ, bảng c × iteration),
+tools/       Công cụ của báo cáo: plots.py (đồ thị iteration – tỷ lệ, bảng c × iteration),
              count_nodes.py (bảng số nút Minimax vs Alpha-Beta) + test
 scripts/     Script sinh số liệu: python -m scripts.<tên> [--quick] [--dry-run]
 data/        Số liệu CSV
@@ -42,7 +42,7 @@ $env:PYTHONUTF8 = "1"        # Windows: tránh lỗi in tiếng Việt ra consol
 
 ```powershell
 python -m unittest discover -s tictactoe -p "test_*.py" -t .   # code game/AI (~2 phút, gồm test GUI)
-python -m unittest discover -s tools -p "test_*.py" -t .       # công cụ Bài 2
+python -m unittest discover -s tools -p "test_*.py" -t .       # công cụ của báo cáo
 python -m unittest discover -s scripts -p "test_*.py" -t .     # script số liệu
 ```
 
